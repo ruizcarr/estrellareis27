@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Per a la Mireia 👑</title>
-<meta name="description" content="Una sorpresa dels Reis Mags per a la Mireia, per obrir el 6 de gener de 2027.">
-<meta property="og:site_name" content="Per a la Mireia">
-<meta property="og:title" content="Per a la Mireia 👑">
-<meta property="og:description" content="Una sorpresa dels Reis Mags per a la Mireia, per obrir el 6 de gener de 2027.">
+<title>Per la Mireia 👑</title>
+<meta name="description" content="Una sorpresa dels Reis Mags per la Mireia, per obrir el 6 de gener de 2027 a les 8:30">
+<meta property="og:site_name" content="Per la Mireia">
+<meta property="og:title" content="Per la Mireia 👑">
+<meta property="og:description" content="Una sorpresa dels Reis Mags per la Mireia, per obrir el 6 de gener de 2027 a les 8:30">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://ruizcarr.github.io/mireiareis28/">
-<meta property="og:image" content="https://ruizcarr.github.io/mireiareis28/preview-mireia.jpg">
+<meta property="og:url" content="https://ruizcarr.github.io/mireiareis27/">
+<meta property="og:image" content="https://ruizcarr.github.io/mireiareis27/preview-mireia.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="Els tres Reis Mags a lloms de camells sota una estrella daurada. Per a la Mireia, 6 de gener.">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="Els tres Reis Mags a lloms de camells sota una estrella daurada. Per la Mireia, 6 de gener.">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,system-ui,sans-serif;background:#FFF7E8;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;overflow-x:hidden}
@@ -41,17 +43,25 @@
   button.opt{display:block;width:100%;padding:14px;margin:8px 0;border:2px solid #eee;background:#FFF7E8;color:#1A1A1A;border-radius:14px;font-size:17px;font-weight:600;cursor:pointer}
   button.opt.correct{background:#2e9e5b;border-color:#2e9e5b;color:#fff} button.opt.wrong{background:#e74c3c;border-color:#e74c3c;color:#fff}
   #msg{min-height:24px;margin-top:10px;font-weight:700;color:#1A1A1A}
+  .confetti-container{position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden;display:none}
+  .confetti-container.show{display:block}
+  .confetti-piece{position:absolute;left:50%;top:65%;width:10px;height:16px;border-radius:2px;opacity:1;animation:explosion 1.8s ease-out forwards}
+  @keyframes explosion{
+    0%{transform:translate(-50%,-50%) scale(1) rotate(0deg);opacity:1}
+    100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.6);opacity:0}
+  }
 </style>
 </head>
 <body>
+<div class="confetti-container" id="confetti"></div>
 <div class="wrap" id="wrap">
   <div class="top">✦ Els Reis Mags ✦</div>
-  <h1><span>👑👑👑</span><br>Per a la Mireia</h1>
+  <h1><span>👑👑👑</span><br>Per la Mireia</h1>
   <p class="sub">Els Reis han deixat alguna cosa per a tu...<br>No l'obris fins al 6 de gener!</p>
   <div class="envelope" id="envelope">
     <div class="flap"><div class="crown">👑</div></div>
     <div class="star">⭐</div><div class="star2">✨</div>
-    <div class="body-env"><b>PER A LA MIREIA</b><small>De part dels Reis Mags</small></div>
+    <div class="body-env"><b>PER LA MIREIA</b><small>De part dels Reis Mags</small></div>
   </div>
   <div class="tap" id="tapBtn">👆 Toca el sobre per obrir-lo</div>
 </div>
@@ -66,7 +76,7 @@
     <div id="msg"></div>
   </div>
 </div>
-<img class="ticket" src="mireia.jpg" width="864" height="1152" alt="Regal dels Reis Mags per a la Mireia, 6 de gener de 2027: dues entrades per a un concert amb un pressupost de 250 €. Data i artista a la teva elecció. Bescanviable al sofà de casa (jo pago).">
+<img class="ticket" src="mireia.jpg" width="864" height="1152" alt="Regal dels Reis Mags per la Mireia, 6 de gener de 2027: dues entrades per a un concert amb un pressupost de 250 €. Data i artista a la teva elecció. Bescanviable al sofà de casa (jo pago).">
 <script>
 const questions = [
   { q: "Qui va fer més concerts a l'Estadi Olímpic de Barcelona?", options: ["Coldplay", "Oques Grasses", "Empat, els dos 4"], answer: 2 },
@@ -95,8 +105,52 @@ function check(i, btn){
   const item = questions[current];
   if(i === item.answer){
     btn.classList.add('correct'); msgEl.textContent = "✅ Correcte!";
-    setTimeout(() => { current++; if(current < questions.length){ showQuestion(); } else { overlay.classList.remove('show'); obrir(); } }, 600);
+    setTimeout(() => { current++; if(current < questions.length){ showQuestion(); } else { celebrar(); } }, 600);
   } else { btn.classList.add('wrong'); msgEl.textContent = "❌ Aquesta no, prova una altra!"; }
+}
+function lanzarConfeti(){
+  const c = document.getElementById('confetti');
+  c.innerHTML = ''; c.classList.add('show');
+  const colores = ['#FFD700','#FFC300','#FFEA8A','#D4AF37','#FFF3B0','#B8860B','#FFFFFF'];
+  
+  function explosion(delay, origenX, origenY){
+    for(let i=0;i<200;i++){
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.background = colores[Math.floor(Math.random()*colores.length)];
+      p.style.left = origenX + '%';
+      p.style.top = origenY + '%';
+      // MOLTA MÉS FORÇA I ALCANCE
+      const angle = Math.random() * Math.PI * 2;
+      const distancia = 350 + Math.random() * 650; // fins a 1000px
+      const dx = Math.cos(angle) * distancia + 'px';
+      const dy = (Math.sin(angle) * distancia - 350) + 'px'; // cap amunt amb força
+      p.style.setProperty('--dx', dx);
+      p.style.setProperty('--dy', dy);
+      p.style.setProperty('--rot', (Math.random()*1440 - 720) + 'deg');
+      p.style.animationDelay = delay + 's';
+      p.style.animationDuration = (1.6 + Math.random()*1.2) + 's';
+      p.style.width = (8 + Math.random()*10) + 'px';
+      p.style.height = (12 + Math.random()*14) + 'px';
+      c.appendChild(p);
+    }
+  }
+  
+  explosion(0, 50, 70);    // explosió central forta
+  explosion(0.25, 20, 80); // explosió esquerra
+  explosion(0.25, 80, 80); // explosió dreta
+  explosion(0.5, 50, 70);  // segona central per rematar
+  
+  setTimeout(()=>{ c.classList.remove('show'); }, 3500);
+}
+function celebrar(){
+  overlay.classList.remove('show');
+  // Amaguem el sobre ja, perquè no torni a aparèixer
+  document.getElementById('wrap').style.display = 'none';
+  document.body.style.background = '#0D1E30';
+  lanzarConfeti();
+  if(navigator.vibrate) navigator.vibrate([80,50,80]);
+  setTimeout(obrir, 2600);
 }
 function obrir(){ document.body.classList.add('open'); if(navigator.vibrate) navigator.vibrate(80); }
 envelope.addEventListener('click', mostrarQuiz);
